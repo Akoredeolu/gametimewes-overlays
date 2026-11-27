@@ -31,8 +31,8 @@ obs/
 | --- | --- |
 | `[Layer] Audio` | Discord (voice), Apple Music (window capture, **track 1 only** → live stream but not the Twitch VOD on track 2), Stream Deck soundboard |
 | Gameplay capture | Elgato, full frame (gameplay scenes only) |
-| Overlay | `scenes.html?scene=…`, locked, *Shutdown when not visible* so it loads fresh on show |
-| Webcam | cover-fit into the overlay's webcam box |
+| Webcam | cover-fit into the overlay's webcam box (below the overlay, so theme effects like snow can fall over the camera) |
+| Overlay | `scenes.html?scene=…`, locked, *Shutdown when not visible* so it loads fresh on show — its webcam box is transparent |
 | `[Layer] Alerts` | `alerts.html`, own mixer fader |
 
 - Every main scene is **linked** to its `V · …` twin (Aitum Linked Scenes), so the vertical canvas follows.

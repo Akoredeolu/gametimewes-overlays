@@ -14,7 +14,7 @@ function snowHtml(n, seed, W, H) {
   const r = rng(seed), glyphs = ['❄', '❅', '❆'];
   let s = '';
   for (let i = 0; i < n; i++) {
-    const x = Math.round(r() * (W - 20)), dur = ((9 + r() * 12) * H / 1080).toFixed(1), delay = (-r() * 21).toFixed(1);
+    const x = Math.round(r() * (W - 20)), dur = ((9 + r() * 12) * Math.max(H, 400) / 1080).toFixed(1), delay = (-r() * 21).toFixed(1);
     const dx = Math.round(-80 + r() * 160), rot = Math.round(-180 + r() * 360), op = (0.35 + r() * 0.55).toFixed(2), y = Math.round(r() * (H - 40));
     const base = `left:${x}px;--dx:${dx}px;--r:${rot}deg;--y:${y}px;--fall:${H + 80}px;opacity:${op};animation-duration:${dur}s;animation-delay:${delay}s`;
     if (r() < 0.45) s += `<i class="gwx-f" style="${base};font-size:${Math.round(16 + r() * 16)}px">${glyphs[i % 3]}</i>`;
@@ -45,6 +45,35 @@ const TREE_BOX = {
 };
 // Card-only overlays get the candy stripes from theme.css but no lights/snow layer
 const NO_LAYER = new Set(['w-goal', 'w-poll']);
+// Gameplay scenes: keep the game clean for clips — snow falls only inside the webcam frame
+const GAMEPLAY = new Set(['f-game', 'f-cockpit', 'c-game', 'g-game']);
+
+// Snow confined to the webcam box(es). The scene re-renders its markup, so the box is re-measured every second.
+function camSnow(stage, still) {
+  const boxes = [];
+  const place = () => {
+    const scale = stage.getBoundingClientRect().width / stage.offsetWidth || 1;
+    const sr = stage.getBoundingClientRect();
+    const cams = [...stage.querySelectorAll('.cam-stripe')].map(s => s.nextElementSibling).filter(Boolean);
+    while (boxes.length < cams.length) {
+      const el = document.createElement('div');
+      el.className = 'gwx-layer theme-keep' + (still ? ' gwx-still' : '');
+      el.style.zIndex = 45; stage.appendChild(el); boxes.push({ el, key: '' });
+    }
+    boxes.forEach((b, i) => {
+      const cam = cams[i];
+      if (!cam) { b.el.style.display = 'none'; return; }
+      const r = cam.getBoundingClientRect();
+      const x = (r.left - sr.left) / scale, y = (r.top - sr.top) / scale, w = r.width / scale, h = r.height / scale;
+      b.el.style.cssText = `display:block;z-index:45;inset:auto;left:${x}px;top:${y}px;width:${w}px;height:${h}px`;
+      const key = `${Math.round(w)}x${Math.round(h)}`;
+      if (b.key !== key) { b.key = key; b.el.innerHTML = snowHtml(Math.max(8, Math.round(w * h / 9000)), 23 + i, w, h); }
+    });
+  };
+  place();
+  const t = setInterval(place, 1000);
+  return () => { clearInterval(t); boxes.forEach(b => b.el.remove()); };
+}
 
 export function mount(stage, { sceneId = '', vertical = false, layer = true } = {}) {
   if (!stage) return null;
@@ -60,6 +89,10 @@ export function mount(stage, { sceneId = '', vertical = false, layer = true } = 
     snow.className = 'gwx-layer theme-keep' + (still ? ' gwx-still' : ''); snow.style.zIndex = 60; snow.innerHTML = snowHtml(60, 11, W, H);
     stage.appendChild(snow); els.push(snow);
     return () => els.forEach(e => e.remove());
+  }
+  if (GAMEPLAY.has(sceneId)) {
+    const stop = camSnow(stage, still);
+    return () => { stop(); els.forEach(e => e.remove()); };
   }
   if (layer && !NO_LAYER.has(sceneId)) {
     const lay = document.createElement('div');
