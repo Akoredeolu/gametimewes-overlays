@@ -1,4 +1,4 @@
-// Every full-screen scene of the Rossoneri pack (flight sim, Pro Clubs, watchalong), horizontal + vertical.
+// Every full-screen scene of the Rossoneri pack (flight sim, GTA crossover, gameplay, Pro Clubs, watchalong), horizontal + vertical.
 // Ported from the Claude Design canvases "Gametimewes Pack" and "Gametimewes Watchalong"; data comes from lib/state.js.
 import { CONFIG } from '../lib/config.js';
 import { watch, params } from '../lib/state.js';
@@ -16,7 +16,7 @@ const content = Object.assign(document.createElement('div'), { id: 'content' });
 content.style.cssText = 'position:absolute;inset:0';
 stage.appendChild(content);
 
-const S = { flight: null, match: null, countdown: null, socials: null, clubs: null, gta: null, poll: null, sim: null };
+const S = { flight: null, match: null, countdown: null, socials: null, clubs: null, gta: null, play: null, poll: null, sim: null };
 
 // ---------- building blocks ----------
 const stripe = (extra = '') => `<div class="stripe" style="${extra}"></div>`;
@@ -210,6 +210,30 @@ T['c-brb'] = V => fieldCard(V, `${headPair('QUICK BREAK', 'GAMETIMEWES', V)}${bi
 
 T['c-end'] = V => fieldCard(V, `${headPair('THANKS FOR WATCHING', 'FORZA MILAN', V)}${big(V ? 'Full<br>time' : 'Full time', 200)}${socialsGrid(V ? 1 : 3)}`);
 
+// ---------- Gameplay pack (any game, no flight sim: GTA, story games, whatever's on tonight) ----------
+// p-start · p-game · p-chat · p-brb · p-end — game name/platform/"now" line come from the dashboard (play.*)
+const PG = () => S.play || {};
+const playCamBar = () => `<div style="display:flex;align-items:center;gap:16px;background:#0d0c0c;color:var(--color-bg);padding:14px 20px;font-size:28px;font-weight:800;">${pulse()}<span>GAMETIMEWES</span><span style="margin-left:auto;font-size:20px;font-weight:600;letter-spacing:.12em;color:var(--color-accent-400);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:60%">${esc(String(PG().game || '').toUpperCase())}</span></div>`;
+const playNow = V => PG().now ? `<div style="position:absolute;left:48px;${V ? 'right:48px;top:180px' : 'top:48px;max-width:1100px'};display:flex;background:#0d0c0c;color:var(--color-bg);border-top:8px solid var(--color-accent);line-height:1.1;">
+    ${cell('PLAYING', esc(PG().game), { size: V ? 34 : 32 })}${cell('NOW', esc(PG().now), { size: V ? 34 : 32, accent: true, border: false })}</div>` : '';
+
+T['p-start'] = V => fieldCard(V, `${headPair(esc(String(PG().game || '').toUpperCase()) + (PG().platform ? ' · ' + esc(String(PG().platform).toUpperCase()) : ''), 'GAMETIMEWES', V)}${big(V ? 'Starting<br>soon' : 'Starting soon', V ? 170 : 200)}
+  <div style="display:flex;${V ? 'flex-direction:column;align-items:flex-start;gap:24px' : 'align-items:center;gap:32px'};border-top:4px solid var(--color-bg);padding-top:28px;"><div style="background:var(--color-accent);color:#fff;font-size:${V ? 110 : 72}px;font-weight:800;padding:4px 24px;">${cd()}</div><div style="font-size:30px;font-weight:600;letter-spacing:.06em;line-height:1.35;">TikTok · Instagram · YouTube<br>${esc(S.socials.tiktok)}</div></div>`);
+
+T['p-game'] = V => {
+  const label = `GAMEPLAY CAPTURE · ${esc(String(PG().platform || 'CONSOLE').toUpperCase())}`;
+  if (!V) return `${bg(label)}${playNow(false)}
+    <div style="position:absolute;left:48px;bottom:48px;width:480px;display:flex;flex-direction:column;">${camStripe()}${ph('WEBCAM', 'height:270px')}${playCamBar()}</div>`;
+  return `${bg(label)}${playNow(true)}<div style="position:absolute;left:48px;right:48px;bottom:440px;display:flex;flex-direction:column;">${camStripe()}${ph('WEBCAM', 'height:553px')}${playCamBar()}</div>`;
+};
+
+T['p-chat'] = V => T['f-chat'](V);
+
+T['p-brb'] = V => fieldCard(V, `${headPair('QUICK BREAK', esc(String(PG().game || 'GAMETIMEWES').toUpperCase()), V)}${big(V ? 'Be<br>right<br>back' : 'Be right back', V ? 190 : 200)}
+  <div style="border-top:4px solid var(--color-bg);padding-top:28px;font-size:36px;font-weight:600;color:var(--color-neutral-300);">${esc(PG().brbLine)}</div>`);
+
+T['p-end'] = V => fieldCard(V, `${headPair('THANKS FOR WATCHING', esc(PG().endLine || 'GAMETIMEWES'), V)}${big(V ? 'GG' : 'GG · see you<br>next time', V ? 260 : 170)}${socialsGrid(V ? 1 : 3)}`);
+
 // ---------- watchalong pack ----------
 const M = () => {
   const m = S.match, neutral = m.mode === 'Neutral';
@@ -358,7 +382,7 @@ function paintTelemetry() {
 
 initTheme({ stage, ctx: { sceneId, vertical }, onChange: () => { lastHtml = ''; render(); } });
 
-['flight', 'match', 'countdown', 'socials', 'clubs', 'gta', 'poll'].forEach(k => watch(k, v => {
+['flight', 'match', 'countdown', 'socials', 'clubs', 'gta', 'play', 'poll'].forEach(k => watch(k, v => {
   if (k === 'poll' && v.id !== S.poll?.id) { S.poll = v; loadVotes(); }
   S[k] = v; render();
 }));

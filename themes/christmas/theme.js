@@ -46,7 +46,7 @@ const TREE_BOX = {
 // Card-only overlays get the candy stripes from theme.css but no lights/snow layer
 const NO_LAYER = new Set(['w-goal', 'w-poll']);
 // Gameplay scenes: keep the game clean for clips — snow falls only inside the webcam frame
-const GAMEPLAY = new Set(['f-game', 'f-cockpit', 'c-game', 'g-game']);
+const GAMEPLAY = new Set(['f-game', 'f-cockpit', 'c-game', 'g-game', 'p-game']);
 
 // Snow confined to the webcam box(es). The scene re-renders its markup, so the box is re-measured every second.
 function camSnow(stage, still) {

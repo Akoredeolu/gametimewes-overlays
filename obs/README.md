@@ -5,7 +5,7 @@ Built for **OBS 32+ on macOS** with the **Aitum Vertical** plugin (horizontal + 
 
 ```
 obs/
-  templates/   3 scene collections (Flight Sim, Pro Clubs, Watchalong) — no secrets, no device IDs
+  templates/   4 scene collections (Flight Sim, Gameplay, Pro Clubs, Watchalong) — no secrets, no device IDs
   stingers/    GTW-Stinger-1080p.webm + GTW-Stinger-Vertical.webm (VP9 with alpha, 1.2 s)
   stingers/src stinger.html + render.mjs — the animation source, re-render after design changes
   build.py     fills the templates in for your machine → obs/dist/ (git-ignored)
@@ -21,9 +21,13 @@ obs/
    ```
    Add `--alerts-url-file ~/gtw-alerts-url.txt` to bake in your alerts link from `/auth/`
    (a text file with the full URL incl. `#token=`). The token only lands in `obs/dist/`.
-3. **Scene Collection → Import**, paste the three paths `build.py` prints.
+3. **Scene Collection → Import**, pick the files `build.py` prints.
 4. Vertical stinger (Aitum keeps this outside the collection): **Docks → Vertical Scene Transitions → + → Stinger**,
    file `obs/stingers/GTW-Stinger-Vertical.webm`, transition point **600 ms**.
+
+**Gameplay** is the plain any-game collection (GTA, story games…, no flight sim). The game name, platform and
+an optional "Now" line (mission/objective) are set in the dashboard's **Gameplay** card. Capture is the Elgato like
+Pro Clubs; for a PC game swap *Gameplay Capture* for a Game/Window Capture.
 
 ## What's inside each collection
 
@@ -39,16 +43,16 @@ obs/
 - Default transition **GTW Stinger** (cut at 600 ms).
 - Scene hotkeys are the same in every collection — one Stream Deck page drives whichever is loaded:
 
-| Ctrl+Opt+Shift | Flight Sim | Pro Clubs | Watchalong |
-| --- | --- | --- | --- |
-| 1 | Starting Soon | Starting Soon | Starting Soon |
-| 2 | Gameplay | Gameplay | Live |
-| 3 | Cockpit | — | Lineups |
-| 4 | Just Chatting | Half Time | Half Time |
-| 5 | BRB | BRB | BRB |
-| 6 | Ending | Ending | Full Time |
-| 7 | — | — | GOAL |
-| 8 | — | — | Poll |
+| Ctrl+Opt+Shift | Flight Sim | Gameplay | Pro Clubs | Watchalong |
+| --- | --- | --- | --- | --- |
+| 1 | Starting Soon | Starting Soon | Starting Soon | Starting Soon |
+| 2 | Gameplay | Gameplay | Gameplay | Live |
+| 3 | Cockpit | — | — | Lineups |
+| 4 | Just Chatting | Just Chatting | Half Time | Half Time |
+| 5 | BRB | BRB | BRB | BRB |
+| 6 | Ending | Ending | Ending | Full Time |
+| 7 | — | — | — | GOAL |
+| 8 | — | — | — | Poll |
 
 Stream Deck: add a page of **System → Hotkey** keys sending those combos (STARTING, LIVE, ALT VIEW, CHAT / HT, BRB, ENDING, GOAL, POLL).
 OBS needs **Input Monitoring** permission for hotkeys to work in the background.

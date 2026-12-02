@@ -185,6 +185,12 @@
     <p class="hint">Flight info and live telemetry come from the Flight tab and the sim bridge, so the GTA scenes keep showing where the plane is.</p>
   </div>
   <div class="card">
+    <h2>Gameplay <small>p-start · p-game · p-chat · p-brb · p-end</small></h2>
+    <div class="row"><label class="w2">Game<input data-bind="play.game"></label><label>Platform<input data-bind="play.platform" class="u"></label><label class="grow">Now (objective, mission…)<input data-bind="play.now" placeholder="empty = hidden"></label></div>
+    <div class="row"><label class="grow">BRB line<input data-bind="play.brbLine"></label><label class="grow">Ending tagline<input data-bind="play.endLine" placeholder="GAMETIMEWES" class="u"></label></div>
+    <p class="hint">For any game on its own (GTA, story games…), no flight sim. Load the "Gametimewes - Gameplay" scene collection in OBS.</p>
+  </div>
+  <div class="card">
     <h2>Pro Clubs + socials</h2>
     <div class="row"><label class="w2">Pack label<input data-bind="clubs.label" class="u"></label><label class="w2">BRB line<input data-bind="clubs.brbLine"></label></div>
     <div class="row"><label>TikTok<input data-bind="socials.tiktok"></label><label>Instagram<input data-bind="socials.instagram"></label><label>YouTube<input data-bind="socials.youtube"></label><label>Handle<input data-bind="socials.handle" class="u"></label></div>
